@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>StateLens Report &mdash; {{ entry_point }}</title>
+<style>
+{{ inline_css | safe }}
+</style>
+</head>
+<body>
+  <div id="sl-app">
+    <header class="sl-header">
+      <div class="sl-brand">
+        <span class="sl-logo">&#9679;&#9675;&#9679;</span>
+        <div>
+          <h1>StateLens</h1>
+          <p class="sl-subtitle">Time Machine Report &mdash; <span id="sl-entry-point"></span></p>
+        </div>
+      </div>
+      <div class="sl-header-actions">
+        <div class="sl-search-box">
+          <input id="sl-search-input" type="text" placeholder="Search functions, variables, exceptions&hellip;" />
+        </div>
+        <button id="sl-theme-toggle" class="sl-btn" title="Toggle dark/light mode">&#9788;</button>
+        <button id="sl-nav-toggle" class="sl-btn sl-nav-toggle" title="Toggle menu">&#9776;</button>
+      </div>
+    </header>
+
+    <div class="sl-body">
+      <nav class="sl-nav" id="sl-nav">
+        <button class="sl-tab active" data-tab="overview">Overview</button>
+        <button class="sl-tab" data-tab="timeline">Timeline</button>
+        <button class="sl-tab" data-tab="tree">Function Tree</button>
+        <button class="sl-tab" data-tab="variables">Variable Inspector</button>
+        <button class="sl-tab" data-tab="memory">Memory Graph</button>
+        <button class="sl-tab" data-tab="execution">Execution Graph</button>
+        <button class="sl-tab" data-tab="exceptions">Exceptions</button>
+        <button class="sl-tab" data-tab="replay">Replay</button>
+      </nav>
+
+      <main class="sl-main">
+        <section id="tab-overview" class="sl-tab-panel active">
+          <div class="sl-stat-grid" id="sl-stat-grid"></div>
+          <div class="sl-panel">
+            <h2>Session Metadata</h2>
+            <table class="sl-meta-table" id="sl-meta-table"></table>
+          </div>
+          {{ custom_sections_html | safe }}
+        </section>
+
+        <section id="tab-timeline" class="sl-tab-panel">
+          <div class="sl-panel">
+            <h2>Execution Timeline</h2>
+            <div class="sl-timeline-controls">
+              <label><input type="checkbox" class="sl-event-filter" value="call" checked> Calls</label>
+              <label><input type="checkbox" class="sl-event-filter" value="return" checked> Returns</label>
+              <label><input type="checkbox" class="sl-event-filter" value="line" checked> Lines</label>
+              <label><input type="checkbox" class="sl-event-filter" value="variable_change" checked> Variables</label>
+              <label><input type="checkbox" class="sl-event-filter" value="exception" checked> Exceptions</label>
+              <label><input type="checkbox" class="sl-event-filter" value="memory_sample" checked> Memory</label>
+            </div>
+            <div id="sl-timeline-list" class="sl-timeline-list"></div>
+          </div>
+        </section>
+
+        <section id="tab-tree" class="sl-tab-panel">
+          <div class="sl-panel">
+            <h2>Function Call Tree</h2>
+            <div id="sl-call-tree" class="sl-call-tree"></div>
+          </div>
+        </section>
+
+        <section id="tab-variables" class="sl-tab-panel">
+          <div class="sl-panel sl-split">
+            <div class="sl-split-left">
+              <h2>Variables</h2>
+              <div id="sl-variable-list" class="sl-variable-list"></div>
+            </div>
+            <div class="sl-split-right">
+              <h2>History</h2>
+              <div id="sl-variable-history" class="sl-variable-history">
+                <p class="sl-empty">Select a variable to see how it changed over time.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-memory" class="sl-tab-panel">
+          <div class="sl-panel">
+            <h2>Memory Usage Over Time</h2>
+            <svg id="sl-memory-chart" class="sl-chart" viewBox="0 0 800 300" preserveAspectRatio="none"></svg>
+            <div class="sl-legend">
+              <span><span class="sl-swatch sl-swatch-current"></span> Current bytes</span>
+              <span><span class="sl-swatch sl-swatch-peak"></span> Peak bytes</span>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-execution" class="sl-tab-panel">
+          <div class="sl-panel">
+            <h2>Execution Flow Graph</h2>
+            <p class="sl-hint">Node size reflects total time spent in the function (including callees).</p>
+            <div id="sl-execution-graph" class="sl-execution-graph"></div>
+          </div>
+          {{ custom_visualizations_html | safe }}
+        </section>
+
+        <section id="tab-exceptions" class="sl-tab-panel">
+          <div class="sl-panel">
+            <h2>Exceptions</h2>
+            <div id="sl-exceptions-list" class="sl-exceptions-list"></div>
+          </div>
+        </section>
+
+        <section id="tab-replay" class="sl-tab-panel">
+          <div class="sl-panel">
+            <h2>Step-by-Step Replay</h2>
+            <div class="sl-replay-controls">
+              <button id="sl-replay-start" class="sl-btn">&#8676; Start</button>
+              <button id="sl-replay-back" class="sl-btn">&#8592; Step Back</button>
+              <input id="sl-replay-slider" type="range" min="0" max="0" value="0" />
+              <button id="sl-replay-fwd" class="sl-btn">Step Forward &#8594;</button>
+              <button id="sl-replay-end" class="sl-btn">End &#8677;</button>
+              <span id="sl-replay-position" class="sl-replay-position"></span>
+            </div>
+            <div class="sl-replay-view">
+              <div class="sl-replay-event">
+                <h3>Current Event</h3>
+                <pre id="sl-replay-event-detail"></pre>
+              </div>
+              <div class="sl-replay-state">
+                <h3>Call Stack &amp; Variables in Scope</h3>
+                <div id="sl-replay-state-detail"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer class="sl-footer">
+      Generated by StateLens v{{ statelens_version }} &mdash; A Time Machine for Python Programs
+    </footer>
+  </div>
+
+  <script type="application/json" id="sl-session-data">
+{{ session_json | safe }}
+  </script>
+  <script>
+{{ inline_js | safe }}
+  </script>
+</body>
+</html>

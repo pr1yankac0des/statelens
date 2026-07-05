@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>StateLens Report &mdash; C:\Users\DELL\Downloads\statelens\statelens\examples\crash_example.py</title>
+<style>
+/* StateLens HTML Report — inline stylesheet
+   Uses CSS custom properties so dark/light theming is a single attribute
+   toggle (`data-theme` on <html>) rather than duplicated rule sets. */
+
+:root[data-theme="dark"] {
+  --sl-bg: #0f1117;
+  --sl-bg-alt: #161923;
+  --sl-panel-bg: #1a1d29;
+  --sl-border: #2a2e3d;
+  --sl-text: #e4e6ec;
+  --sl-text-muted: #8b8fa3;
+  --sl-accent: #7c9eff;
+  --sl-accent-2: #4fd1a5;
+  --sl-danger: #ff6b6b;
+  --sl-warning: #ffc857;
+  --sl-code-bg: #10121a;
+  --sl-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme="light"] {
+  --sl-bg: #f6f7fb;
+  --sl-bg-alt: #ffffff;
+  --sl-panel-bg: #ffffff;
+  --sl-border: #e1e4ec;
+  --sl-text: #1a1d29;
+  --sl-text-muted: #6b7080;
+  --sl-accent: #3d5afe;
+  --sl-accent-2: #0f9d78;
+  --sl-danger: #d63939;
+  --sl-warning: #c98a00;
+  --sl-code-bg: #f0f1f6;
+  --sl-shadow: 0 4px 24px rgba(20, 20, 40, 0.08);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--sl-bg);
+  color: var(--sl-text);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 14px;
+}
+
+code, pre, .sl-mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; }
+
+#sl-app { display: flex; flex-direction: column; min-height: 100vh; }
+
+.sl-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  background: var(--sl-bg-alt);
+  border-bottom: 1px solid var(--sl-border);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.sl-brand { display: flex; align-items: center; gap: 12px; }
+.sl-logo { font-size: 20px; color: var(--sl-accent); letter-spacing: -4px; }
+.sl-brand h1 { font-size: 18px; margin: 0; }
+.sl-subtitle { margin: 0; font-size: 12px; color: var(--sl-text-muted); }
+
+.sl-header-actions { display: flex; align-items: center; gap: 10px; }
+
+.sl-search-box input {
+  background: var(--sl-panel-bg);
+  border: 1px solid var(--sl-border);
+  border-radius: 8px;
+  color: var(--sl-text);
+  padding: 8px 12px;
+  width: 280px;
+  outline: none;
+}
+.sl-search-box input:focus { border-color: var(--sl-accent); }
+
+.sl-btn {
+  background: var(--sl-panel-bg);
+  border: 1px solid var(--sl-border);
+  color: var(--sl-text);
+  border-radius: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.sl-btn:hover { border-color: var(--sl-accent); }
+.sl-nav-toggle { display: none; }
+
+.sl-body { display: flex; flex: 1; }
+
+.sl-nav {
+  width: 200px;
+  flex-shrink: 0;
+  background: var(--sl-bg-alt);
+  border-right: 1px solid var(--sl-border);
+  padding: 16px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sl-tab {
+  text-align: left;
+  background: transparent;
+  border: none;
+  color: var(--sl-text-muted);
+  padding: 10px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+}
+.sl-tab:hover { background: var(--sl-panel-bg); color: var(--sl-text); }
+.sl-tab.active { background: var(--sl-accent); color: #fff; }
+
+.sl-main { flex: 1; padding: 24px; overflow-x: auto; }
+
+.sl-tab-panel { display: none; }
+.sl-tab-panel.active { display: block; animation: sl-fade-in 0.15s ease; }
+
+@keyframes sl-fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.sl-panel {
+  background: var(--sl-panel-bg);
+  border: 1px solid var(--sl-border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: var(--sl-shadow);
+}
+.sl-panel h2 { margin-top: 0; font-size: 15px; }
+
+.sl-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.sl-stat-card {
+  background: var(--sl-panel-bg);
+  border: 1px solid var(--sl-border);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: var(--sl-shadow);
+}
+.sl-stat-value { font-size: 24px; font-weight: 700; color: var(--sl-accent); }
+.sl-stat-label { font-size: 12px; color: var(--sl-text-muted); margin-top: 4px; }
+
+.sl-meta-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.sl-meta-table td { padding: 6px 8px; border-bottom: 1px solid var(--sl-border); }
+.sl-meta-table td:first-child { color: var(--sl-text-muted); width: 220px; }
+
+.sl-timeline-controls { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 14px; font-size: 12px; color: var(--sl-text-muted); }
+.sl-timeline-list { max-height: 640px; overflow-y: auto; border: 1px solid var(--sl-border); border-radius: 8px; }
+
+.sl-timeline-row {
+  display: grid;
+  grid-template-columns: 60px 90px 130px 1fr;
+  gap: 10px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--sl-border);
+  font-size: 12px;
+  align-items: center;
+}
+.sl-timeline-row > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.sl-timeline-row:hover { background: var(--sl-bg-alt); }
+.sl-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.sl-badge-call { background: rgba(124,158,255,0.15); color: var(--sl-accent); }
+.sl-badge-return { background: rgba(79,209,165,0.15); color: var(--sl-accent-2); }
+.sl-badge-line { background: rgba(139,143,163,0.15); color: var(--sl-text-muted); }
+.sl-badge-variable_change { background: rgba(255,200,87,0.15); color: var(--sl-warning); }
+.sl-badge-exception { background: rgba(255,107,107,0.15); color: var(--sl-danger); }
+.sl-badge-memory_sample { background: rgba(124,158,255,0.1); color: var(--sl-accent); }
+.sl-badge-session_start, .sl-badge-session_end { background: rgba(139,143,163,0.2); color: var(--sl-text); }
+
+.sl-call-tree { font-size: 13px; }
+.sl-tree-node { margin: 2px 0; }
+.sl-tree-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.sl-tree-header:hover { background: var(--sl-bg-alt); }
+.sl-tree-children { margin-left: 20px; border-left: 1px dashed var(--sl-border); padding-left: 10px; }
+.sl-tree-fn { color: var(--sl-accent); font-weight: 600; }
+.sl-tree-duration { color: var(--sl-text-muted); font-size: 11px; }
+.sl-tree-error { color: var(--sl-danger); font-weight: 600; }
+.sl-tree-toggle { width: 14px; display: inline-block; color: var(--sl-text-muted); }
+.sl-tree-collapsed > .sl-tree-children { display: none; }
+
+.sl-split { display: grid; grid-template-columns: 1fr 1.4fr; gap: 20px; }
+.sl-variable-list { max-height: 600px; overflow-y: auto; }
+.sl-variable-item {
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  display: flex;
+  justify-content: space-between;
+}
+.sl-variable-item:hover, .sl-variable-item.active { background: var(--sl-bg-alt); }
+.sl-variable-history { max-height: 600px; overflow-y: auto; }
+.sl-var-change {
+  border-left: 3px solid var(--sl-accent);
+  padding: 6px 10px;
+  margin-bottom: 8px;
+  background: var(--sl-bg-alt);
+  border-radius: 4px;
+  font-size: 12px;
+}
+.sl-empty { color: var(--sl-text-muted); font-style: italic; }
+
+.sl-chart { width: 100%; height: 300px; background: var(--sl-bg-alt); border-radius: 8px; }
+.sl-legend { display: flex; gap: 20px; margin-top: 10px; font-size: 12px; color: var(--sl-text-muted); }
+.sl-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+.sl-swatch-current { background: var(--sl-accent); }
+.sl-swatch-peak { background: var(--sl-danger); }
+
+.sl-execution-graph { display: flex; flex-wrap: wrap; gap: 10px; }
+.sl-graph-node {
+  border: 1px solid var(--sl-border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  background: var(--sl-bg-alt);
+  font-size: 12px;
+}
+.sl-graph-node b { color: var(--sl-accent); }
+
+.sl-exceptions-list .sl-exception-item {
+  border: 1px solid var(--sl-danger);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  background: rgba(255, 107, 107, 0.06);
+}
+.sl-exception-item h4 { margin: 0 0 6px 0; color: var(--sl-danger); }
+.sl-exception-item pre { white-space: pre-wrap; font-size: 12px; background: var(--sl-code-bg); padding: 10px; border-radius: 6px; }
+
+.sl-replay-controls { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.sl-replay-controls input[type="range"] { flex: 1; min-width: 200px; }
+.sl-replay-position { font-size: 12px; color: var(--sl-text-muted); min-width: 90px; }
+.sl-replay-view { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.sl-replay-event pre, .sl-replay-state pre {
+  background: var(--sl-code-bg);
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+}
+.sl-frame-card {
+  border: 1px solid var(--sl-border);
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 10px;
+  background: var(--sl-bg-alt);
+}
+.sl-frame-card h4 { margin: 0 0 6px 0; font-size: 12px; color: var(--sl-accent); }
+.sl-frame-var { font-size: 12px; padding: 2px 0; }
+
+.sl-custom-section, .sl-custom-viz { margin-top: 16px; }
+.sl-plugin-error { color: var(--sl-danger); font-size: 12px; }
+
+.sl-hint { color: var(--sl-text-muted); font-size: 12px; }
+
+.sl-footer {
+  text-align: center;
+  padding: 14px;
+  font-size: 11px;
+  color: var(--sl-text-muted);
+  border-top: 1px solid var(--sl-border);
+}
+
+.sl-highlight { background: rgba(255, 200, 87, 0.35); border-radius: 3px; }
+
+@media (max-width: 900px) {
+  .sl-split { grid-template-columns: 1fr; }
+  .sl-replay-view { grid-template-columns: 1fr; }
+  .sl-search-box input { width: 160px; }
+}
+
+@media (max-width: 720px) {
+  .sl-nav-toggle { display: inline-block; }
+  .sl-nav {
+    position: fixed;
+    left: 0;
+    top: 61px;
+    bottom: 0;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+    z-index: 30;
+    width: 220px;
+  }
+  .sl-nav.sl-nav-open { transform: translateX(0); }
+  .sl-timeline-row { grid-template-columns: 50px 70px 1fr; }
+  .sl-timeline-row > *:nth-child(3) { display: none; }
+}
+
+</style>
+</head>
+<body>
+  <div id="sl-app">
+    <header class="sl-header">
+      <div class="sl-brand">
+        <span class="sl-logo">&#9679;&#9675;&#9679;</span>
+        <div>
+          <h1>StateLens</h1>
+          <p class="sl-subtitle">Time Machine Report &mdash; <span id="sl-entry-point"></span></p>
+        </div>
+      </div>
+      <div class="sl-header-actions">
+        <div class="sl-search-box">
+          <input id="sl-search-input" type="text" placeholder="Search functions, variables, exceptions&hellip;" />
+        </div>
+        <button id="sl-theme-toggle" class="sl-btn" title="Toggle dark/light mode">&#9788;</button>
+        <button id="sl-nav-toggle" class="sl-btn sl-nav-toggle" title="Toggle menu">&#9776;</button>
+      </div>
+    </header>
+
+    <div class="sl-body">
+      <nav class="sl-nav" id="sl-nav">
+        <button class="sl-tab active" data-tab="overview">Overview</button>
+        <button class="sl-tab" data-tab="timeline">Timeline</button>
+        <button class="sl-tab" data-tab="tree">Function Tree</button>
+        <button class="sl-tab" data-tab="variables">Variable Inspector</button>
+        <button class="sl-tab" data-tab="memory">Memory Graph</button>
+        <button class="sl-tab" data-tab="execution">Execution Graph</button>
+        <button class="sl-tab" data-tab="exceptions">Exceptions</button>
+        <button class="sl-tab" data-tab="replay">Replay</button>
+      </nav>
+
+      <main class="sl-main">
+        <section id="tab-overview" class="sl-tab-panel active">
+          <div class="sl-stat-grid" id="sl-stat-grid"></div>
+          <div class="sl-panel">
+            <h2>Session Metadata</h2>
+            <table class="sl-meta-table" id="sl-meta-table"></table>
+          </div>
+          
+        </section>
+
+        <section id="tab-timeline" class="sl-tab-panel">
+          <div class="sl-panel">
+            <h2>Execution Timeline</h2>
+            <div class="sl-timeline-controls">
+              <label><input type="checkbox" class="sl-event-filter" value="call" checked> Calls</label>
+              <label><input type="checkbox" class="sl-event-filter" value="return" checked> Returns</label>
+              <label><input type="checkbox" class="sl-event-filter" value="line" checked> Lines</label>
+              <label><input type="checkbox" class="sl-event-filter" value="variable_change" checked> Variables</label>
+              <label><input type="checkbox" class="sl-event-filter" value="exception" checked> Exceptions</label>
+              <label><input type="checkbox" class="sl-event-filter" value="memory_sample" checked> Memory</label>
+            </div>
+            <div id="sl-timeline-list" class="sl-timeline-list"></div>
+          </div>
+        </section>
+
+        <section id="tab-tree" class="sl-tab-panel">
+          <div class="sl-panel">
+            <h2>Function Call Tree</h2>
+            <div id="sl-call-tree" class="sl-call-tree"></div>
+          </div>
+        </section>
+
+        <section id="tab-variables" class="sl-tab-panel">
+          <div class="sl-panel sl-split">
+            <div class="sl-split-left">
+              <h2>Variables</h2>
+              <div id="sl-variable-list" class="sl-variable-list"></div>
+            </div>
+            <div class="sl-split-right">
+              <h2>History</h2>
+              <div id="sl-variable-history" class="sl-variable-history">
+                <p class="sl-empty">Select a variable to see how it changed over time.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-memory" class="sl-tab-panel">
+          <div class="sl-panel">
+            <h2>Memory Usage Over Time</h2>
+            <svg id="sl-memory-chart" class="sl-chart" viewBox="0 0 800 300" preserveAspectRatio="none"></svg>
+            <div class="sl-legend">
+              <span><span class="sl-swatch sl-swatch-current"></span> Current bytes</span>
+              <span><span class="sl-swatch sl-swatch-peak"></span> Peak bytes</span>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-execution" class="sl-tab-panel">
+          <div class="sl-panel">
+            <h2>Execution Flow Graph</h2>
+            <p class="sl-hint">Node size reflects total time spent in the function (including callees).</p>
+            <div id="sl-execution-graph" class="sl-execution-graph"></div>
+          </div>
+          
+        </section>
+
+        <section id="tab-exceptions" class="sl-tab-panel">
+          <div class="sl-panel">
+            <h2>Exceptions</h2>
+            <div id="sl-exceptions-list" class="sl-exceptions-list"></div>
+          </div>
+        </section>
+
+        <section id="tab-replay" class="sl-tab-panel">
+          <div class="sl-panel">
+            <h2>Step-by-Step Replay</h2>
+            <div class="sl-replay-controls">
+              <button id="sl-replay-start" class="sl-btn">&#8676; Start</button>
+              <button id="sl-replay-back" class="sl-btn">&#8592; Step Back</button>
+              <input id="sl-replay-slider" type="range" min="0" max="0" value="0" />
+              <button id="sl-replay-fwd" class="sl-btn">Step Forward &#8594;</button>
+              <button id="sl-replay-end" class="sl-btn">End &#8677;</button>
+              <span id="sl-replay-position" class="sl-replay-position"></span>
+            </div>
+            <div class="sl-replay-view">
+              <div class="sl-replay-event">
+                <h3>Current Event</h3>
+                <pre id="sl-replay-event-detail"></pre>
+              </div>
+              <div class="sl-replay-state">
+                <h3>Call Stack &amp; Variables in Scope</h3>
+                <div id="sl-replay-state-detail"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer class="sl-footer">
+      Generated by StateLens v0.1.0 &mdash; A Time Machine for Python Programs
+    </footer>
+  </div>
+
+  <script type="application/json" id="sl-session-data">
+{"metadata": {"schema_version": 1, "entry_point": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "python_version": "3.14.2 (tags/v3.14.2:df79316, Dec  5 2025, 17:18:21) [MSC v.1944 64 bit (AMD64)]", "platform_name": "Windows-11-10.0.26200-SP0", "created_at": 1783264208.5091243, "duration_seconds": 0.01006739994045347, "total_events": 72, "exit_status": "error", "statelens_version": "0.1.0"}, "events": [{"seq": 1, "timestamp": 943305.6985303, "event_type": "session_start", "thread_id": 0, "call_id": null, "parent_call_id": null, "location": null, "depth": 0, "entry_point": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "python_version": "3.14.2 (tags/v3.14.2:df79316, Dec  5 2025, 17:18:21) [MSC v.1944 64 bit (AMD64)]", "argv": ["C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py"]}, {"seq": 2, "timestamp": 943305.7019356, "event_type": "call", "thread_id": 15068, "call_id": 0, "parent_call_id": null, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "\u003cmodule>", "lineno": 0, "module_name": "__main__"}, "depth": 0, "args": []}, {"seq": 3, "timestamp": 943305.7022555, "event_type": "line", "thread_id": 15068, "call_id": 0, "parent_call_id": null, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "\u003cmodule>", "lineno": 1, "module_name": "__main__"}, "depth": 0, "source_line": "\"\"\"An example program that crashes partway through, to demonstrate how"}, {"seq": 4, "timestamp": 943305.7022895, "event_type": "line", "thread_id": 15068, "call_id": 0, "parent_call_id": null, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "\u003cmodule>", "lineno": 15, "module_name": "__main__"}, "depth": 0, "source_line": "from __future__ import annotations"}, {"seq": 5, "timestamp": 943305.7023077, "event_type": "line", "thread_id": 15068, "call_id": 0, "parent_call_id": null, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "\u003cmodule>", "lineno": 18, "module_name": "__main__"}, "depth": 0, "source_line": "class InsufficientFundsError(Exception):"}, {"seq": 6, "timestamp": 943305.7023499, "event_type": "variable_change", "thread_id": 15068, "call_id": 0, "parent_call_id": null, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "\u003cmodule>", "lineno": 18, "module_name": "__main__"}, "depth": 0, "variable": {"name": "annotations", "value_repr": "_Feature((3, 7, 0, 'beta', 1), None, 16777216)", "type_name": "__future__._Feature", "scope": "local"}, "previous_value_repr": null}, {"seq": 7, "timestamp": 943305.7023697, "event_type": "call", "thread_id": 15068, "call_id": 1, "parent_call_id": 0, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "InsufficientFundsError", "lineno": 18, "module_name": "__main__"}, "depth": 1, "args": []}, {"seq": 8, "timestamp": 943305.7023939, "event_type": "line", "thread_id": 15068, "call_id": 1, "parent_call_id": 0, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "InsufficientFundsError", "lineno": 18, "module_name": "__main__"}, "depth": 1, "source_line": "class InsufficientFundsError(Exception):"}, {"seq": 9, "timestamp": 943305.7024055, "event_type": "line", "thread_id": 15068, "call_id": 1, "parent_call_id": 0, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "InsufficientFundsError", "lineno": 19, "module_name": "__main__"}, "depth": 1, "source_line": "\"\"\"Raised when a withdrawal would overdraw the account.\"\"\""}, {"seq": 10, "timestamp": 943305.7024198, "event_type": "return", "thread_id": 15068, "call_id": 1, "parent_call_id": 0, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "InsufficientFundsError", "lineno": 19, "module_name": "__main__"}, "depth": 1, "return_value_repr": "None", "return_type_name": "NoneType", "duration_seconds": 4.770001396536827e-05}, {"seq": 11, "timestamp": 943305.7024695, "event_type": "line", "thread_id": 15068, "call_id": 0, "parent_call_id": null, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "\u003cmodule>", "lineno": 22, "module_name": "__main__"}, "depth": 0, "source_line": "def withdraw(account_balance: float, withdrawal_amount: float) -> float:"}, {"seq": 12, "timestamp": 943305.7024983, "event_type": "variable_change", "thread_id": 15068, "call_id": 0, "parent_call_id": null, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "\u003cmodule>", "lineno": 22, "module_name": "__main__"}, "depth": 0, "variable": {"name": "InsufficientFundsError", "value_repr": "\u003cclass '__main__.InsufficientFundsError'>", "type_name": "type", "scope": "local"}, "previous_value_repr": null}, {"seq": 13, "timestamp": 943305.7025105, "event_type": "line", "thread_id": 15068, "call_id": 0, "parent_call_id": null, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "\u003cmodule>", "lineno": 30, "module_name": "__main__"}, "depth": 0, "source_line": "def process_transactions(starting_balance: float, withdrawals: list[float]) -> float:"}, {"seq": 14, "timestamp": 943305.7025394, "event_type": "variable_change", "thread_id": 15068, "call_id": 0, "parent_call_id": null, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "\u003cmodule>", "lineno": 30, "module_name": "__main__"}, "depth": 0, "variable": {"name": "withdraw", "value_repr": "\u003cfunction withdraw at 0x000002AD8A9C9220>", "type_name": "function", "scope": "local"}, "previous_value_repr": null}, {"seq": 15, "timestamp": 943305.7025497, "event_type": "line", "thread_id": 15068, "call_id": 0, "parent_call_id": null, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "\u003cmodule>", "lineno": 38, "module_name": "__main__"}, "depth": 0, "source_line": "def main() -> None:"}, {"seq": 16, "timestamp": 943305.7025756, "event_type": "variable_change", "thread_id": 15068, "call_id": 0, "parent_call_id": null, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "\u003cmodule>", "lineno": 38, "module_name": "__main__"}, "depth": 0, "variable": {"name": "process_transactions", "value_repr": "\u003cfunction process_transactions at 0x000002AD8A9C9380>", "type_name": "function", "scope": "local"}, "previous_value_repr": null}, {"seq": 17, "timestamp": 943305.7025857, "event_type": "line", "thread_id": 15068, "call_id": 0, "parent_call_id": null, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "\u003cmodule>", "lineno": 45, "module_name": "__main__"}, "depth": 0, "source_line": "if __name__ == \"__main__\":"}, {"seq": 18, "timestamp": 943305.7026126, "event_type": "variable_change", "thread_id": 15068, "call_id": 0, "parent_call_id": null, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "\u003cmodule>", "lineno": 45, "module_name": "__main__"}, "depth": 0, "variable": {"name": "main", "value_repr": "\u003cfunction main at 0x000002AD8A9C94E0>", "type_name": "function", "scope": "local"}, "previous_value_repr": null}, {"seq": 19, "timestamp": 943305.7026218, "event_type": "line", "thread_id": 15068, "call_id": 0, "parent_call_id": null, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "\u003cmodule>", "lineno": 46, "module_name": "__main__"}, "depth": 0, "source_line": "main()"}, {"seq": 20, "timestamp": 943305.7026504, "event_type": "call", "thread_id": 15068, "call_id": 2, "parent_call_id": 0, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "main", "lineno": 38, "module_name": "__main__"}, "depth": 1, "args": []}, {"seq": 21, "timestamp": 943305.7026654, "event_type": "line", "thread_id": 15068, "call_id": 2, "parent_call_id": 0, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "main", "lineno": 39, "module_name": "__main__"}, "depth": 1, "source_line": "starting_balance = 100.0"}, {"seq": 22, "timestamp": 943305.7026788, "event_type": "line", "thread_id": 15068, "call_id": 2, "parent_call_id": 0, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "main", "lineno": 40, "module_name": "__main__"}, "depth": 1, "source_line": "withdrawals = [20.0, 30.0, 25.0, 50.0]  # the last withdrawal will overdraw"}, {"seq": 23, "timestamp": 943305.7026954, "event_type": "variable_change", "thread_id": 15068, "call_id": 2, "parent_call_id": 0, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "main", "lineno": 40, "module_name": "__main__"}, "depth": 1, "variable": {"name": "starting_balance", "value_repr": "100.0", "type_name": "float", "scope": "local"}, "previous_value_repr": null}, {"seq": 24, "timestamp": 943305.7027059, "event_type": "line", "thread_id": 15068, "call_id": 2, "parent_call_id": 0, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "main", "lineno": 41, "module_name": "__main__"}, "depth": 1, "source_line": "final_balance = process_transactions(starting_balance, withdrawals)"}, {"seq": 25, "timestamp": 943305.7027412, "event_type": "variable_change", "thread_id": 15068, "call_id": 2, "parent_call_id": 0, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "main", "lineno": 41, "module_name": "__main__"}, "depth": 1, "variable": {"name": "withdrawals", "value_repr": "[20.0, 30.0, 25.0, 50.0]", "type_name": "list", "scope": "local"}, "previous_value_repr": null}, {"seq": 26, "timestamp": 943305.7027567, "event_type": "call", "thread_id": 15068, "call_id": 3, "parent_call_id": 2, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "process_transactions", "lineno": 30, "module_name": "__main__"}, "depth": 2, "args": [{"name": "starting_balance", "value_repr": "100.0", "type_name": "float", "scope": "local"}, {"name": "withdrawals", "value_repr": "[20.0, 30.0, 25.0, 50.0]", "type_name": "list", "scope": "local"}]}, {"seq": 27, "timestamp": 943305.7028237, "event_type": "line", "thread_id": 15068, "call_id": 3, "parent_call_id": 2, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "process_transactions", "lineno": 31, "module_name": "__main__"}, "depth": 2, "source_line": "balance = starting_balance"}, {"seq": 28, "timestamp": 943305.7028542, "event_type": "line", "thread_id": 15068, "call_id": 3, "parent_call_id": 2, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "process_transactions", "lineno": 32, "module_name": "__main__"}, "depth": 2, "source_line": "for amount in withdrawals:"}, {"seq": 29, "timestamp": 943305.7030169, "event_type": "variable_change", "thread_id": 15068, "call_id": 3, "parent_call_id": 2, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "process_transactions", "lineno": 32, "module_name": "__main__"}, "depth": 2, "variable": {"name": "balance", "value_repr": "100.0", "type_name": "float", "scope": "local"}, "previous_value_repr": null}, {"seq": 30, "timestamp": 943305.7030326, "event_type": "line", "thread_id": 15068, "call_id": 3, "parent_call_id": 2, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "process_transactions", "lineno": 33, "module_name": "__main__"}, "depth": 2, "source_line": "balance = withdraw(balance, amount)"}, {"seq": 31, "timestamp": 943305.7030774, "event_type": "variable_change", "thread_id": 15068, "call_id": 3, "parent_call_id": 2, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "process_transactions", "lineno": 33, "module_name": "__main__"}, "depth": 2, "variable": {"name": "amount", "value_repr": "20.0", "type_name": "float", "scope": "local"}, "previous_value_repr": null}, {"seq": 32, "timestamp": 943305.7031893, "event_type": "call", "thread_id": 15068, "call_id": 4, "parent_call_id": 3, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "withdraw", "lineno": 22, "module_name": "__main__"}, "depth": 3, "args": [{"name": "account_balance", "value_repr": "100.0", "type_name": "float", "scope": "local"}, {"name": "withdrawal_amount", "value_repr": "20.0", "type_name": "float", "scope": "local"}]}, {"seq": 33, "timestamp": 943305.7033015, "event_type": "line", "thread_id": 15068, "call_id": 4, "parent_call_id": 3, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "withdraw", "lineno": 23, "module_name": "__main__"}, "depth": 3, "source_line": "if withdrawal_amount > account_balance:"}, {"seq": 34, "timestamp": 943305.703409, "event_type": "line", "thread_id": 15068, "call_id": 4, "parent_call_id": 3, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "withdraw", "lineno": 27, "module_name": "__main__"}, "depth": 3, "source_line": "return account_balance - withdrawal_amount"}, {"seq": 35, "timestamp": 943305.7035642, "event_type": "return", "thread_id": 15068, "call_id": 4, "parent_call_id": 3, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "withdraw", "lineno": 27, "module_name": "__main__"}, "depth": 3, "return_value_repr": "80.0", "return_type_name": "float", "duration_seconds": 0.0003638999769464135}, {"seq": 36, "timestamp": 943305.7035959, "event_type": "line", "thread_id": 15068, "call_id": 3, "parent_call_id": 2, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "process_transactions", "lineno": 34, "module_name": "__main__"}, "depth": 2, "source_line": "print(f\"Withdrew {amount}, new balance: {balance}\")"}, {"seq": 37, "timestamp": 943305.7036399, "event_type": "variable_change", "thread_id": 15068, "call_id": 3, "parent_call_id": 2, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "process_transactions", "lineno": 34, "module_name": "__main__"}, "depth": 2, "variable": {"name": "balance", "value_repr": "80.0", "type_name": "float", "scope": "local"}, "previous_value_repr": "100.0"}, {"seq": 38, "timestamp": 943305.7037527, "event_type": "line", "thread_id": 15068, "call_id": 3, "parent_call_id": 2, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "process_transactions", "lineno": 32, "module_name": "__main__"}, "depth": 2, "source_line": "for amount in withdrawals:"}, {"seq": 39, "timestamp": 943305.7038191, "event_type": "line", "thread_id": 15068, "call_id": 3, "parent_call_id": 2, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "process_transactions", "lineno": 33, "module_name": "__main__"}, "depth": 2, "source_line": "balance = withdraw(balance, amount)"}, {"seq": 40, "timestamp": 943305.7038677, "event_type": "variable_change", "thread_id": 15068, "call_id": 3, "parent_call_id": 2, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "process_transactions", "lineno": 33, "module_name": "__main__"}, "depth": 2, "variable": {"name": "amount", "value_repr": "30.0", "type_name": "float", "scope": "local"}, "previous_value_repr": "20.0"}, {"seq": 41, "timestamp": 943305.7038807, "event_type": "call", "thread_id": 15068, "call_id": 5, "parent_call_id": 3, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "withdraw", "lineno": 22, "module_name": "__main__"}, "depth": 3, "args": [{"name": "account_balance", "value_repr": "80.0", "type_name": "float", "scope": "local"}, {"name": "withdrawal_amount", "value_repr": "30.0", "type_name": "float", "scope": "local"}]}, {"seq": 42, "timestamp": 943305.7039202, "event_type": "line", "thread_id": 15068, "call_id": 5, "parent_call_id": 3, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "withdraw", "lineno": 23, "module_name": "__main__"}, "depth": 3, "source_line": "if withdrawal_amount > account_balance:"}, {"seq": 43, "timestamp": 943305.7039365, "event_type": "line", "thread_id": 15068, "call_id": 5, "parent_call_id": 3, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "withdraw", "lineno": 27, "module_name": "__main__"}, "depth": 3, "source_line": "return account_balance - withdrawal_amount"}, {"seq": 44, "timestamp": 943305.703952, "event_type": "return", "thread_id": 15068, "call_id": 5, "parent_call_id": 3, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "withdraw", "lineno": 27, "module_name": "__main__"}, "depth": 3, "return_value_repr": "50.0", "return_type_name": "float", "duration_seconds": 7.00999516993761e-05}, {"seq": 45, "timestamp": 943305.7039726, "event_type": "line", "thread_id": 15068, "call_id": 3, "parent_call_id": 2, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "process_transactions", "lineno": 34, "module_name": "__main__"}, "depth": 2, "source_line": "print(f\"Withdrew {amount}, new balance: {balance}\")"}, {"seq": 46, "timestamp": 943305.704025, "event_type": "variable_change", "thread_id": 15068, "call_id": 3, "parent_call_id": 2, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "process_transactions", "lineno": 34, "module_name": "__main__"}, "depth": 2, "variable": {"name": "balance", "value_repr": "50.0", "type_name": "float", "scope": "local"}, "previous_value_repr": "80.0"}, {"seq": 47, "timestamp": 943305.7044739, "event_type": "line", "thread_id": 15068, "call_id": 3, "parent_call_id": 2, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "process_transactions", "lineno": 32, "module_name": "__main__"}, "depth": 2, "source_line": "for amount in withdrawals:"}, {"seq": 48, "timestamp": 943305.7045493, "event_type": "line", "thread_id": 15068, "call_id": 3, "parent_call_id": 2, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "process_transactions", "lineno": 33, "module_name": "__main__"}, "depth": 2, "source_line": "balance = withdraw(balance, amount)"}, {"seq": 49, "timestamp": 943305.7046415, "event_type": "variable_change", "thread_id": 15068, "call_id": 3, "parent_call_id": 2, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "process_transactions", "lineno": 33, "module_name": "__main__"}, "depth": 2, "variable": {"name": "amount", "value_repr": "25.0", "type_name": "float", "scope": "local"}, "previous_value_repr": "30.0"}, {"seq": 50, "timestamp": 943305.7046594, "event_type": "call", "thread_id": 15068, "call_id": 6, "parent_call_id": 3, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "withdraw", "lineno": 22, "module_name": "__main__"}, "depth": 3, "args": [{"name": "account_balance", "value_repr": "50.0", "type_name": "float", "scope": "local"}, {"name": "withdrawal_amount", "value_repr": "25.0", "type_name": "float", "scope": "local"}]}, {"seq": 51, "timestamp": 943305.7047153, "event_type": "line", "thread_id": 15068, "call_id": 6, "parent_call_id": 3, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "withdraw", "lineno": 23, "module_name": "__main__"}, "depth": 3, "source_line": "if withdrawal_amount > account_balance:"}, {"seq": 52, "timestamp": 943305.7047408, "event_type": "line", "thread_id": 15068, "call_id": 6, "parent_call_id": 3, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "withdraw", "lineno": 27, "module_name": "__main__"}, "depth": 3, "source_line": "return account_balance - withdrawal_amount"}, {"seq": 53, "timestamp": 943305.7048052, "event_type": "return", "thread_id": 15068, "call_id": 6, "parent_call_id": 3, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "withdraw", "lineno": 27, "module_name": "__main__"}, "depth": 3, "return_value_repr": "25.0", "return_type_name": "float", "duration_seconds": 0.000143699930049479}, {"seq": 54, "timestamp": 943305.7048716, "event_type": "line", "thread_id": 15068, "call_id": 3, "parent_call_id": 2, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "process_transactions", "lineno": 34, "module_name": "__main__"}, "depth": 2, "source_line": "print(f\"Withdrew {amount}, new balance: {balance}\")"}, {"seq": 55, "timestamp": 943305.7049186, "event_type": "variable_change", "thread_id": 15068, "call_id": 3, "parent_call_id": 2, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "process_transactions", "lineno": 34, "module_name": "__main__"}, "depth": 2, "variable": {"name": "balance", "value_repr": "25.0", "type_name": "float", "scope": "local"}, "previous_value_repr": "50.0"}, {"seq": 56, "timestamp": 943305.7050004, "event_type": "line", "thread_id": 15068, "call_id": 3, "parent_call_id": 2, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "process_transactions", "lineno": 32, "module_name": "__main__"}, "depth": 2, "source_line": "for amount in withdrawals:"}, {"seq": 57, "timestamp": 943305.7050379, "event_type": "line", "thread_id": 15068, "call_id": 3, "parent_call_id": 2, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "process_transactions", "lineno": 33, "module_name": "__main__"}, "depth": 2, "source_line": "balance = withdraw(balance, amount)"}, {"seq": 58, "timestamp": 943305.7051098, "event_type": "variable_change", "thread_id": 15068, "call_id": 3, "parent_call_id": 2, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "process_transactions", "lineno": 33, "module_name": "__main__"}, "depth": 2, "variable": {"name": "amount", "value_repr": "50.0", "type_name": "float", "scope": "local"}, "previous_value_repr": "25.0"}, {"seq": 59, "timestamp": 943305.7051269, "event_type": "call", "thread_id": 15068, "call_id": 7, "parent_call_id": 3, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "withdraw", "lineno": 22, "module_name": "__main__"}, "depth": 3, "args": [{"name": "account_balance", "value_repr": "25.0", "type_name": "float", "scope": "local"}, {"name": "withdrawal_amount", "value_repr": "50.0", "type_name": "float", "scope": "local"}]}, {"seq": 60, "timestamp": 943305.7051817, "event_type": "line", "thread_id": 15068, "call_id": 7, "parent_call_id": 3, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "withdraw", "lineno": 23, "module_name": "__main__"}, "depth": 3, "source_line": "if withdrawal_amount > account_balance:"}, {"seq": 61, "timestamp": 943305.7052059, "event_type": "line", "thread_id": 15068, "call_id": 7, "parent_call_id": 3, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "withdraw", "lineno": 24, "module_name": "__main__"}, "depth": 3, "source_line": "raise InsufficientFundsError("}, {"seq": 62, "timestamp": 943305.7052275, "event_type": "line", "thread_id": 15068, "call_id": 7, "parent_call_id": 3, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "withdraw", "lineno": 25, "module_name": "__main__"}, "depth": 3, "source_line": "f\"Cannot withdraw {withdrawal_amount}: balance is only {account_balance}\""}, {"seq": 63, "timestamp": 943305.7052501, "event_type": "line", "thread_id": 15068, "call_id": 7, "parent_call_id": 3, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "withdraw", "lineno": 24, "module_name": "__main__"}, "depth": 3, "source_line": "raise InsufficientFundsError("}, {"seq": 64, "timestamp": 943305.7059593, "event_type": "exception", "thread_id": 15068, "call_id": 7, "parent_call_id": 3, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "withdraw", "lineno": 24, "module_name": "__main__"}, "depth": 3, "exception_type": "InsufficientFundsError", "exception_message": "Cannot withdraw 50.0: balance is only 25.0", "traceback_text": "Traceback (most recent call last):\n  File \"C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py\", line 24, in withdraw\n    raise InsufficientFundsError(\n        f\"Cannot withdraw {withdrawal_amount}: balance is only {account_balance}\"\n    )\nInsufficientFundsError: Cannot withdraw 50.0: balance is only 25.0\n", "handled": false}, {"seq": 65, "timestamp": 943305.7059839, "event_type": "return", "thread_id": 15068, "call_id": 7, "parent_call_id": 3, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "withdraw", "lineno": 24, "module_name": "__main__"}, "depth": 3, "return_value_repr": "None", "return_type_name": "NoneType", "duration_seconds": 0.0008558999979868531}, {"seq": 66, "timestamp": 943305.7066713, "event_type": "exception", "thread_id": 15068, "call_id": 3, "parent_call_id": 2, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "process_transactions", "lineno": 33, "module_name": "__main__"}, "depth": 2, "exception_type": "InsufficientFundsError", "exception_message": "Cannot withdraw 50.0: balance is only 25.0", "traceback_text": "Traceback (most recent call last):\n  File \"C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py\", line 33, in process_transactions\n    balance = withdraw(balance, amount)\n  File \"C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py\", line 24, in withdraw\n    raise InsufficientFundsError(\n        f\"Cannot withdraw {withdrawal_amount}: balance is only {account_balance}\"\n    )\nInsufficientFundsError: Cannot withdraw 50.0: balance is only 25.0\n", "handled": false}, {"seq": 67, "timestamp": 943305.7066906, "event_type": "return", "thread_id": 15068, "call_id": 3, "parent_call_id": 2, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "process_transactions", "lineno": 33, "module_name": "__main__"}, "depth": 2, "return_value_repr": "None", "return_type_name": "NoneType", "duration_seconds": 0.003932900028303266}, {"seq": 68, "timestamp": 943305.7074464, "event_type": "exception", "thread_id": 15068, "call_id": 2, "parent_call_id": 0, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "main", "lineno": 41, "module_name": "__main__"}, "depth": 1, "exception_type": "InsufficientFundsError", "exception_message": "Cannot withdraw 50.0: balance is only 25.0", "traceback_text": "Traceback (most recent call last):\n  File \"C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py\", line 41, in main\n    final_balance = process_transactions(starting_balance, withdrawals)\n  File \"C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py\", line 33, in process_transactions\n    balance = withdraw(balance, amount)\n  File \"C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py\", line 24, in withdraw\n    raise InsufficientFundsError(\n        f\"Cannot withdraw {withdrawal_amount}: balance is only {account_balance}\"\n    )\nInsufficientFundsError: Cannot withdraw 50.0: balance is only 25.0\n", "handled": false}, {"seq": 69, "timestamp": 943305.7074616, "event_type": "return", "thread_id": 15068, "call_id": 2, "parent_call_id": 0, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "main", "lineno": 41, "module_name": "__main__"}, "depth": 1, "return_value_repr": "None", "return_type_name": "NoneType", "duration_seconds": 0.004810399957932532}, {"seq": 70, "timestamp": 943305.708385, "event_type": "exception", "thread_id": 15068, "call_id": 0, "parent_call_id": null, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "\u003cmodule>", "lineno": 46, "module_name": "__main__"}, "depth": 0, "exception_type": "InsufficientFundsError", "exception_message": "Cannot withdraw 50.0: balance is only 25.0", "traceback_text": "Traceback (most recent call last):\n  File \"C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py\", line 46, in \u003cmodule>\n    main()\n    ~~~~^^\n  File \"C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py\", line 41, in main\n    final_balance = process_transactions(starting_balance, withdrawals)\n  File \"C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py\", line 33, in process_transactions\n    balance = withdraw(balance, amount)\n  File \"C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py\", line 24, in withdraw\n    raise InsufficientFundsError(\n        f\"Cannot withdraw {withdrawal_amount}: balance is only {account_balance}\"\n    )\nInsufficientFundsError: Cannot withdraw 50.0: balance is only 25.0\n", "handled": false}, {"seq": 71, "timestamp": 943305.708399, "event_type": "return", "thread_id": 15068, "call_id": 0, "parent_call_id": null, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "\u003cmodule>", "lineno": 46, "module_name": "__main__"}, "depth": 0, "return_value_repr": "None", "return_type_name": "NoneType", "duration_seconds": 0.006462499964982271}, {"seq": 72, "timestamp": 943305.7086123, "event_type": "session_end", "thread_id": 0, "call_id": null, "parent_call_id": null, "location": null, "depth": 0, "duration_seconds": 0.01006739994045347, "total_events": 71, "exit_status": "error"}], "call_tree": [{"call_id": 0, "function_name": "\u003cmodule>", "filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "lineno": 0, "depth": 0, "duration_seconds": 0.006462499964982271, "raised": true, "returned": true, "return_value_repr": "None", "args": [], "variable_changes": [{"seq": 6, "timestamp": 943305.7023499, "event_type": "variable_change", "thread_id": 15068, "call_id": 0, "parent_call_id": null, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "\u003cmodule>", "lineno": 18, "module_name": "__main__"}, "depth": 0, "variable": {"name": "annotations", "value_repr": "_Feature((3, 7, 0, 'beta', 1), None, 16777216)", "type_name": "__future__._Feature", "scope": "local"}, "previous_value_repr": null}, {"seq": 12, "timestamp": 943305.7024983, "event_type": "variable_change", "thread_id": 15068, "call_id": 0, "parent_call_id": null, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "\u003cmodule>", "lineno": 22, "module_name": "__main__"}, "depth": 0, "variable": {"name": "InsufficientFundsError", "value_repr": "\u003cclass '__main__.InsufficientFundsError'>", "type_name": "type", "scope": "local"}, "previous_value_repr": null}, {"seq": 14, "timestamp": 943305.7025394, "event_type": "variable_change", "thread_id": 15068, "call_id": 0, "parent_call_id": null, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "\u003cmodule>", "lineno": 30, "module_name": "__main__"}, "depth": 0, "variable": {"name": "withdraw", "value_repr": "\u003cfunction withdraw at 0x000002AD8A9C9220>", "type_name": "function", "scope": "local"}, "previous_value_repr": null}, {"seq": 16, "timestamp": 943305.7025756, "event_type": "variable_change", "thread_id": 15068, "call_id": 0, "parent_call_id": null, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "\u003cmodule>", "lineno": 38, "module_name": "__main__"}, "depth": 0, "variable": {"name": "process_transactions", "value_repr": "\u003cfunction process_transactions at 0x000002AD8A9C9380>", "type_name": "function", "scope": "local"}, "previous_value_repr": null}, {"seq": 18, "timestamp": 943305.7026126, "event_type": "variable_change", "thread_id": 15068, "call_id": 0, "parent_call_id": null, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "\u003cmodule>", "lineno": 45, "module_name": "__main__"}, "depth": 0, "variable": {"name": "main", "value_repr": "\u003cfunction main at 0x000002AD8A9C94E0>", "type_name": "function", "scope": "local"}, "previous_value_repr": null}], "children": [{"call_id": 1, "function_name": "InsufficientFundsError", "filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "lineno": 18, "depth": 1, "duration_seconds": 4.770001396536827e-05, "raised": false, "returned": true, "return_value_repr": "None", "args": [], "variable_changes": [], "children": []}, {"call_id": 2, "function_name": "main", "filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "lineno": 38, "depth": 1, "duration_seconds": 0.004810399957932532, "raised": true, "returned": true, "return_value_repr": "None", "args": [], "variable_changes": [{"seq": 23, "timestamp": 943305.7026954, "event_type": "variable_change", "thread_id": 15068, "call_id": 2, "parent_call_id": 0, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "main", "lineno": 40, "module_name": "__main__"}, "depth": 1, "variable": {"name": "starting_balance", "value_repr": "100.0", "type_name": "float", "scope": "local"}, "previous_value_repr": null}, {"seq": 25, "timestamp": 943305.7027412, "event_type": "variable_change", "thread_id": 15068, "call_id": 2, "parent_call_id": 0, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "main", "lineno": 41, "module_name": "__main__"}, "depth": 1, "variable": {"name": "withdrawals", "value_repr": "[20.0, 30.0, 25.0, 50.0]", "type_name": "list", "scope": "local"}, "previous_value_repr": null}], "children": [{"call_id": 3, "function_name": "process_transactions", "filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "lineno": 30, "depth": 2, "duration_seconds": 0.003932900028303266, "raised": true, "returned": true, "return_value_repr": "None", "args": [{"name": "starting_balance", "value_repr": "100.0", "type_name": "float", "scope": "local"}, {"name": "withdrawals", "value_repr": "[20.0, 30.0, 25.0, 50.0]", "type_name": "list", "scope": "local"}], "variable_changes": [{"seq": 29, "timestamp": 943305.7030169, "event_type": "variable_change", "thread_id": 15068, "call_id": 3, "parent_call_id": 2, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "process_transactions", "lineno": 32, "module_name": "__main__"}, "depth": 2, "variable": {"name": "balance", "value_repr": "100.0", "type_name": "float", "scope": "local"}, "previous_value_repr": null}, {"seq": 31, "timestamp": 943305.7030774, "event_type": "variable_change", "thread_id": 15068, "call_id": 3, "parent_call_id": 2, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "process_transactions", "lineno": 33, "module_name": "__main__"}, "depth": 2, "variable": {"name": "amount", "value_repr": "20.0", "type_name": "float", "scope": "local"}, "previous_value_repr": null}, {"seq": 37, "timestamp": 943305.7036399, "event_type": "variable_change", "thread_id": 15068, "call_id": 3, "parent_call_id": 2, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "process_transactions", "lineno": 34, "module_name": "__main__"}, "depth": 2, "variable": {"name": "balance", "value_repr": "80.0", "type_name": "float", "scope": "local"}, "previous_value_repr": "100.0"}, {"seq": 40, "timestamp": 943305.7038677, "event_type": "variable_change", "thread_id": 15068, "call_id": 3, "parent_call_id": 2, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "process_transactions", "lineno": 33, "module_name": "__main__"}, "depth": 2, "variable": {"name": "amount", "value_repr": "30.0", "type_name": "float", "scope": "local"}, "previous_value_repr": "20.0"}, {"seq": 46, "timestamp": 943305.704025, "event_type": "variable_change", "thread_id": 15068, "call_id": 3, "parent_call_id": 2, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "process_transactions", "lineno": 34, "module_name": "__main__"}, "depth": 2, "variable": {"name": "balance", "value_repr": "50.0", "type_name": "float", "scope": "local"}, "previous_value_repr": "80.0"}, {"seq": 49, "timestamp": 943305.7046415, "event_type": "variable_change", "thread_id": 15068, "call_id": 3, "parent_call_id": 2, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "process_transactions", "lineno": 33, "module_name": "__main__"}, "depth": 2, "variable": {"name": "amount", "value_repr": "25.0", "type_name": "float", "scope": "local"}, "previous_value_repr": "30.0"}, {"seq": 55, "timestamp": 943305.7049186, "event_type": "variable_change", "thread_id": 15068, "call_id": 3, "parent_call_id": 2, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "process_transactions", "lineno": 34, "module_name": "__main__"}, "depth": 2, "variable": {"name": "balance", "value_repr": "25.0", "type_name": "float", "scope": "local"}, "previous_value_repr": "50.0"}, {"seq": 58, "timestamp": 943305.7051098, "event_type": "variable_change", "thread_id": 15068, "call_id": 3, "parent_call_id": 2, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "process_transactions", "lineno": 33, "module_name": "__main__"}, "depth": 2, "variable": {"name": "amount", "value_repr": "50.0", "type_name": "float", "scope": "local"}, "previous_value_repr": "25.0"}], "children": [{"call_id": 4, "function_name": "withdraw", "filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "lineno": 22, "depth": 3, "duration_seconds": 0.0003638999769464135, "raised": false, "returned": true, "return_value_repr": "80.0", "args": [{"name": "account_balance", "value_repr": "100.0", "type_name": "float", "scope": "local"}, {"name": "withdrawal_amount", "value_repr": "20.0", "type_name": "float", "scope": "local"}], "variable_changes": [], "children": []}, {"call_id": 5, "function_name": "withdraw", "filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "lineno": 22, "depth": 3, "duration_seconds": 7.00999516993761e-05, "raised": false, "returned": true, "return_value_repr": "50.0", "args": [{"name": "account_balance", "value_repr": "80.0", "type_name": "float", "scope": "local"}, {"name": "withdrawal_amount", "value_repr": "30.0", "type_name": "float", "scope": "local"}], "variable_changes": [], "children": []}, {"call_id": 6, "function_name": "withdraw", "filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "lineno": 22, "depth": 3, "duration_seconds": 0.000143699930049479, "raised": false, "returned": true, "return_value_repr": "25.0", "args": [{"name": "account_balance", "value_repr": "50.0", "type_name": "float", "scope": "local"}, {"name": "withdrawal_amount", "value_repr": "25.0", "type_name": "float", "scope": "local"}], "variable_changes": [], "children": []}, {"call_id": 7, "function_name": "withdraw", "filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "lineno": 22, "depth": 3, "duration_seconds": 0.0008558999979868531, "raised": true, "returned": true, "return_value_repr": "None", "args": [{"name": "account_balance", "value_repr": "25.0", "type_name": "float", "scope": "local"}, {"name": "withdrawal_amount", "value_repr": "50.0", "type_name": "float", "scope": "local"}], "variable_changes": [], "children": []}]}]}]}], "exceptions": [{"seq": 64, "timestamp": 943305.7059593, "event_type": "exception", "thread_id": 15068, "call_id": 7, "parent_call_id": 3, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "withdraw", "lineno": 24, "module_name": "__main__"}, "depth": 3, "exception_type": "InsufficientFundsError", "exception_message": "Cannot withdraw 50.0: balance is only 25.0", "traceback_text": "Traceback (most recent call last):\n  File \"C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py\", line 24, in withdraw\n    raise InsufficientFundsError(\n        f\"Cannot withdraw {withdrawal_amount}: balance is only {account_balance}\"\n    )\nInsufficientFundsError: Cannot withdraw 50.0: balance is only 25.0\n", "handled": false}, {"seq": 66, "timestamp": 943305.7066713, "event_type": "exception", "thread_id": 15068, "call_id": 3, "parent_call_id": 2, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "process_transactions", "lineno": 33, "module_name": "__main__"}, "depth": 2, "exception_type": "InsufficientFundsError", "exception_message": "Cannot withdraw 50.0: balance is only 25.0", "traceback_text": "Traceback (most recent call last):\n  File \"C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py\", line 33, in process_transactions\n    balance = withdraw(balance, amount)\n  File \"C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py\", line 24, in withdraw\n    raise InsufficientFundsError(\n        f\"Cannot withdraw {withdrawal_amount}: balance is only {account_balance}\"\n    )\nInsufficientFundsError: Cannot withdraw 50.0: balance is only 25.0\n", "handled": false}, {"seq": 68, "timestamp": 943305.7074464, "event_type": "exception", "thread_id": 15068, "call_id": 2, "parent_call_id": 0, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "main", "lineno": 41, "module_name": "__main__"}, "depth": 1, "exception_type": "InsufficientFundsError", "exception_message": "Cannot withdraw 50.0: balance is only 25.0", "traceback_text": "Traceback (most recent call last):\n  File \"C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py\", line 41, in main\n    final_balance = process_transactions(starting_balance, withdrawals)\n  File \"C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py\", line 33, in process_transactions\n    balance = withdraw(balance, amount)\n  File \"C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py\", line 24, in withdraw\n    raise InsufficientFundsError(\n        f\"Cannot withdraw {withdrawal_amount}: balance is only {account_balance}\"\n    )\nInsufficientFundsError: Cannot withdraw 50.0: balance is only 25.0\n", "handled": false}, {"seq": 70, "timestamp": 943305.708385, "event_type": "exception", "thread_id": 15068, "call_id": 0, "parent_call_id": null, "location": {"filename": "C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py", "function_name": "\u003cmodule>", "lineno": 46, "module_name": "__main__"}, "depth": 0, "exception_type": "InsufficientFundsError", "exception_message": "Cannot withdraw 50.0: balance is only 25.0", "traceback_text": "Traceback (most recent call last):\n  File \"C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py\", line 46, in \u003cmodule>\n    main()\n    ~~~~^^\n  File \"C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py\", line 41, in main\n    final_balance = process_transactions(starting_balance, withdrawals)\n  File \"C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py\", line 33, in process_transactions\n    balance = withdraw(balance, amount)\n  File \"C:\\Users\\DELL\\Downloads\\statelens\\statelens\\examples\\crash_example.py\", line 24, in withdraw\n    raise InsufficientFundsError(\n        f\"Cannot withdraw {withdrawal_amount}: balance is only {account_balance}\"\n    )\nInsufficientFundsError: Cannot withdraw 50.0: balance is only 25.0\n", "handled": false}], "memory_samples": [], "stats": {"total_events": 72, "total_calls": 8, "total_exceptions": 4, "total_duration": 0.010081999935209751}}
+  </script>
+  <script>
+// StateLens HTML Report — inline script
+// Pure vanilla JS, no build step, no external dependencies. The entire
+// report is data-driven off the JSON blob embedded in #sl-session-data.
+(function () {
+  "use strict";
+
+  const DATA = JSON.parse(document.getElementById("sl-session-data").textContent);
+  const EVENTS = DATA.events;
+  const META = DATA.metadata;
+  const STATS = DATA.stats;
+  const CALL_TREE = DATA.call_tree;
+  const EXCEPTIONS = DATA.exceptions;
+  const MEMORY_SAMPLES = DATA.memory_samples;
+
+  // ---------- Theme ----------
+  const root = document.documentElement;
+  const themeToggle = document.getElementById("sl-theme-toggle");
+  themeToggle.addEventListener("click", () => {
+    const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    themeToggle.textContent = next === "dark" ? "\u2600" : "\u263D";
+  });
+
+  // ---------- Mobile nav ----------
+  const nav = document.getElementById("sl-nav");
+  document.getElementById("sl-nav-toggle").addEventListener("click", () => {
+    nav.classList.toggle("sl-nav-open");
+  });
+
+  // ---------- Tabs ----------
+  const tabButtons = document.querySelectorAll(".sl-tab");
+  const panels = document.querySelectorAll(".sl-tab-panel");
+  tabButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      tabButtons.forEach((b) => b.classList.remove("active"));
+      panels.forEach((p) => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      nav.classList.remove("sl-nav-open");
+    });
+  });
+
+  // ---------- Helpers ----------
+  function escapeHtml(str) {
+    const div = document.createElement("div");
+    div.textContent = String(str);
+    return div.innerHTML;
+  }
+
+  function humanDuration(seconds) {
+    if (seconds == null) return "";
+    if (seconds < 1e-3) return (seconds * 1e6).toFixed(1) + "\u00b5s";
+    if (seconds < 1) return (seconds * 1000).toFixed(2) + "ms";
+    return seconds.toFixed(3) + "s";
+  }
+
+  function humanBytes(n) {
+    if (n == null) return "";
+    const units = ["B", "KB", "MB", "GB", "TB"];
+    let v = n, i = 0;
+    while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
+    return (i === 0 ? Math.round(v) : v.toFixed(1)) + units[i];
+  }
+
+  function shortFile(path) {
+    if (!path) return "";
+    const parts = path.split("/");
+    return parts.slice(-2).join("/");
+  }
+
+  // ---------- Overview ----------
+  function renderOverview() {
+    const grid = document.getElementById("sl-stat-grid");
+    const cards = [
+      ["Total Events", STATS.total_events],
+      ["Function Calls", STATS.total_calls],
+      ["Exceptions", STATS.total_exceptions],
+      ["Duration", humanDuration(STATS.total_duration)],
+      ["Exit Status", META.exit_status],
+    ];
+    grid.innerHTML = cards
+      .map(
+        ([label, value]) =>
+          `<div class="sl-stat-card"><div class="sl-stat-value">${escapeHtml(value)}</div>` +
+          `<div class="sl-stat-label">${escapeHtml(label)}</div></div>`
+      )
+      .join("");
+
+    document.getElementById("sl-entry-point").textContent = shortFile(META.entry_point);
+
+    const metaTable = document.getElementById("sl-meta-table");
+    const rows = [
+      ["Entry point", META.entry_point],
+      ["Python version", META.python_version],
+      ["Platform", META.platform_name],
+      ["StateLens version", META.statelens_version],
+      ["Schema version", META.schema_version],
+      ["Duration", humanDuration(META.duration_seconds)],
+      ["Total events", META.total_events],
+      ["Exit status", META.exit_status],
+    ];
+    metaTable.innerHTML = rows
+      .map(([k, v]) => `<tr><td>${escapeHtml(k)}</td><td>${escapeHtml(v)}</td></tr>`)
+      .join("");
+  }
+
+  // ---------- Timeline ----------
+  function eventSummary(e) {
+    switch (e.event_type) {
+      case "call": {
+        const args = (e.args || []).map((a) => `${a.name}=${a.value_repr}`).join(", ");
+        return `call(${args})`;
+      }
+      case "return":
+        return `\u2192 ${e.return_value_repr}`;
+      case "line":
+        return e.source_line;
+      case "variable_change":
+        return e.variable ? `${e.variable.name} = ${e.variable.value_repr}` : "";
+      case "exception":
+        return `${e.exception_type}: ${e.exception_message}`;
+      case "memory_sample":
+        return `current=${humanBytes(e.current_bytes)} peak=${humanBytes(e.peak_bytes)}`;
+      case "session_start":
+        return `entry_point=${e.entry_point}`;
+      case "session_end":
+        return `status=${e.exit_status}, duration=${humanDuration(e.duration_seconds)}`;
+      default:
+        return "";
+    }
+  }
+
+  function renderTimeline(filterTypes, searchTerm) {
+    const list = document.getElementById("sl-timeline-list");
+    const term = (searchTerm || "").toLowerCase();
+    const rows = [];
+    for (const e of EVENTS) {
+      if (filterTypes && !filterTypes.has(e.event_type)) continue;
+      const summary = eventSummary(e);
+      const fn = e.location ? e.location.function_name : "";
+      if (term && !(summary.toLowerCase().includes(term) || fn.toLowerCase().includes(term))) {
+        continue;
+      }
+      rows.push(
+        `<div class="sl-timeline-row">` +
+          `<span>#${e.seq}</span>` +
+          `<span class="sl-badge sl-badge-${e.event_type}">${e.event_type}</span>` +
+          `<span title="${escapeHtml(fn)}">${escapeHtml(fn)}</span>` +
+          `<span class="sl-mono">${escapeHtml(summary)}</span>` +
+          `</div>`
+      );
+      if (rows.length > 3000) break; // guard against pathological render sizes
+    }
+    list.innerHTML = rows.join("") || '<p class="sl-empty" style="padding:12px;">No matching events.</p>';
+  }
+
+  const filterCheckboxes = document.querySelectorAll(".sl-event-filter");
+  function currentFilterSet() {
+    const set = new Set();
+    filterCheckboxes.forEach((cb) => { if (cb.checked) set.add(cb.value); });
+    return set;
+  }
+  filterCheckboxes.forEach((cb) => cb.addEventListener("change", () => renderTimeline(currentFilterSet(), searchInput.value)));
+
+  // ---------- Function Tree ----------
+  function renderTreeNode(node) {
+    const hasChildren = node.children && node.children.length > 0;
+    const errorMark = node.raised ? '<span class="sl-tree-error">&#9888; raised</span>' : "";
+    const toggle = hasChildren ? "&#9656;" : "&nbsp;";
+    return (
+      `<div class="sl-tree-node" data-call-id="${node.call_id}">` +
+        `<div class="sl-tree-header" onclick="this.parentElement.classList.toggle('sl-tree-collapsed')">` +
+          `<span class="sl-tree-toggle">${toggle}</span>` +
+          `<span class="sl-tree-fn">${escapeHtml(node.function_name)}</span>` +
+          `<span class="sl-tree-duration">${humanDuration(node.duration_seconds)}</span>` +
+          errorMark +
+        `</div>` +
+        (hasChildren
+          ? `<div class="sl-tree-children">${node.children.map(renderTreeNode).join("")}</div>`
+          : "") +
+      `</div>`
+    );
+  }
+
+  function renderCallTree() {
+    const container = document.getElementById("sl-call-tree");
+    if (!CALL_TREE.length) {
+      container.innerHTML = '<p class="sl-empty">No function calls were recorded.</p>';
+      return;
+    }
+    container.innerHTML = CALL_TREE.map(renderTreeNode).join("");
+  }
+
+  // ---------- Variable Inspector ----------
+  function collectVariableHistory() {
+    const history = new Map(); // name -> [ {seq, value_repr, previous_value_repr, call_id} ]
+    for (const e of EVENTS) {
+      if (e.event_type === "variable_change" && e.variable) {
+        const name = e.variable.name;
+        if (!history.has(name)) history.set(name, []);
+        history.get(name).push({
+          seq: e.seq,
+          value_repr: e.variable.value_repr,
+          previous_value_repr: e.previous_value_repr,
+          type_name: e.variable.type_name,
+          function_name: e.location ? e.location.function_name : "",
+        });
+      }
+    }
+    return history;
+  }
+  const VARIABLE_HISTORY = collectVariableHistory();
+
+  function renderVariableList(searchTerm) {
+    const list = document.getElementById("sl-variable-list");
+    const term = (searchTerm || "").toLowerCase();
+    const names = Array.from(VARIABLE_HISTORY.keys())
+      .filter((n) => !term || n.toLowerCase().includes(term))
+      .sort();
+    if (!names.length) {
+      list.innerHTML = '<p class="sl-empty">No variables recorded.</p>';
+      return;
+    }
+    list.innerHTML = names
+      .map(
+        (name) =>
+          `<div class="sl-variable-item" data-var="${escapeHtml(name)}">` +
+          `<span>${escapeHtml(name)}</span>` +
+          `<span class="sl-hint">${VARIABLE_HISTORY.get(name).length} changes</span></div>`
+      )
+      .join("");
+    list.querySelectorAll(".sl-variable-item").forEach((item) => {
+      item.addEventListener("click", () => {
+        list.querySelectorAll(".sl-variable-item").forEach((i) => i.classList.remove("active"));
+        item.classList.add("active");
+        renderVariableHistory(item.dataset.var);
+      });
+    });
+  }
+
+  function renderVariableHistory(name) {
+    const container = document.getElementById("sl-variable-history");
+    const entries = VARIABLE_HISTORY.get(name) || [];
+    if (!entries.length) {
+      container.innerHTML = '<p class="sl-empty">No history for this variable.</p>';
+      return;
+    }
+    container.innerHTML = entries
+      .map(
+        (h) =>
+          `<div class="sl-var-change">` +
+          `<div><b>#${h.seq}</b> in <span class="sl-mono">${escapeHtml(h.function_name)}</span></div>` +
+          `<div>${escapeHtml(h.previous_value_repr ?? "\u2205")} &rarr; <b>${escapeHtml(h.value_repr)}</b>` +
+          ` <span class="sl-hint">(${escapeHtml(h.type_name)})</span></div>` +
+          `</div>`
+      )
+      .join("");
+  }
+
+  // ---------- Memory chart ----------
+  function renderMemoryChart() {
+    const svg = document.getElementById("sl-memory-chart");
+    if (!MEMORY_SAMPLES.length) {
+      svg.innerHTML = `<text x="20" y="150" fill="var(--sl-text-muted)">No memory samples recorded.</text>`;
+      return;
+    }
+    const W = 800, H = 300, PAD = 30;
+    const maxPeak = Math.max(...MEMORY_SAMPLES.map((s) => s.peak_bytes), 1);
+    const n = MEMORY_SAMPLES.length;
+    const xStep = (W - 2 * PAD) / Math.max(1, n - 1);
+
+    function pointsFor(key) {
+      return MEMORY_SAMPLES.map((s, i) => {
+        const x = PAD + i * xStep;
+        const y = H - PAD - (s[key] / maxPeak) * (H - 2 * PAD);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(" ");
+    }
+
+    const currentLine = pointsFor("current_bytes");
+    const peakLine = pointsFor("peak_bytes");
+
+    svg.innerHTML =
+      `<line x1="${PAD}" y1="${H - PAD}" x2="${W - PAD}" y2="${H - PAD}" stroke="var(--sl-border)" />` +
+      `<line x1="${PAD}" y1="${PAD}" x2="${PAD}" y2="${H - PAD}" stroke="var(--sl-border)" />` +
+      `<polyline points="${peakLine}" fill="none" stroke="var(--sl-danger)" stroke-width="2" opacity="0.7" />` +
+      `<polyline points="${currentLine}" fill="none" stroke="var(--sl-accent)" stroke-width="2" />` +
+      `<text x="${PAD}" y="18" fill="var(--sl-text-muted)" font-size="11">${humanBytes(maxPeak)}</text>` +
+      `<text x="${PAD}" y="${H - 10}" fill="var(--sl-text-muted)" font-size="11">0</text>`;
+  }
+
+  // ---------- Execution graph ----------
+  function flattenTree(nodes, acc) {
+    for (const n of nodes) {
+      acc.push(n);
+      if (n.children && n.children.length) flattenTree(n.children, acc);
+    }
+    return acc;
+  }
+
+  function renderExecutionGraph() {
+    const container = document.getElementById("sl-execution-graph");
+    const all = flattenTree(CALL_TREE, []);
+    if (!all.length) {
+      container.innerHTML = '<p class="sl-empty">No calls to graph.</p>';
+      return;
+    }
+    const maxDuration = Math.max(...all.map((n) => n.duration_seconds || 0), 1e-9);
+    container.innerHTML = all
+      .slice(0, 300)
+      .map((n) => {
+        const scale = 0.85 + (n.duration_seconds / maxDuration) * 0.9;
+        return (
+          `<div class="sl-graph-node" style="transform:scale(${scale.toFixed(2)})">` +
+          `<b>${escapeHtml(n.function_name)}</b><br/>` +
+          `<span class="sl-hint">${humanDuration(n.duration_seconds)}</span>` +
+          `</div>`
+        );
+      })
+      .join("");
+  }
+
+  // ---------- Exceptions ----------
+  function renderExceptions() {
+    const container = document.getElementById("sl-exceptions-list");
+    if (!EXCEPTIONS.length) {
+      container.innerHTML = '<p class="sl-empty">No exceptions were recorded. Clean run!</p>';
+      return;
+    }
+    container.innerHTML = EXCEPTIONS.map(
+      (e) =>
+        `<div class="sl-exception-item">` +
+        `<h4>${escapeHtml(e.exception_type)}: ${escapeHtml(e.exception_message)}</h4>` +
+        `<div class="sl-hint">at ${escapeHtml(e.location ? e.location.function_name : "")} ` +
+        `(${escapeHtml(shortFile(e.location ? e.location.filename : ""))}:${e.location ? e.location.lineno : "?"})</div>` +
+        `<pre>${escapeHtml(e.traceback_text)}</pre>` +
+        `</div>`
+    ).join("");
+  }
+
+  // ---------- Replay ----------
+  const slider = document.getElementById("sl-replay-slider");
+  const positionLabel = document.getElementById("sl-replay-position");
+  const eventDetail = document.getElementById("sl-replay-event-detail");
+  const stateDetail = document.getElementById("sl-replay-state-detail");
+  let replayIndex = 0;
+
+  function computeStateAt(index) {
+    const stack = [];
+    for (let i = 0; i <= index; i++) {
+      const e = EVENTS[i];
+      if (e.event_type === "call") {
+        stack.push({
+          call_id: e.call_id,
+          location: e.location,
+          variables: new Map((e.args || []).map((a) => [a.name, a])),
+        });
+      } else if (e.event_type === "return") {
+        stack.pop();
+      } else if (e.event_type === "variable_change" && e.variable) {
+        if (stack.length) stack[stack.length - 1].variables.set(e.variable.name, e.variable);
+      }
+    }
+    return stack;
+  }
+
+  function renderReplay() {
+    const e = EVENTS[replayIndex];
+    positionLabel.textContent = `Event ${replayIndex + 1} / ${EVENTS.length}`;
+    eventDetail.textContent = JSON.stringify(e, null, 2);
+
+    const stack = computeStateAt(replayIndex);
+    if (!stack.length) {
+      stateDetail.innerHTML = '<p class="sl-empty">No active call frames (top-level scope).</p>';
+      return;
+    }
+    stateDetail.innerHTML = stack
+      .map((frame) => {
+        const vars = Array.from(frame.variables.values())
+          .map((v) => `<div class="sl-frame-var"><b>${escapeHtml(v.name)}</b> = ${escapeHtml(v.value_repr)} <span class="sl-hint">(${escapeHtml(v.type_name)})</span></div>`)
+          .join("");
+        return (
+          `<div class="sl-frame-card">` +
+          `<h4>${escapeHtml(frame.location ? frame.location.function_name : "?")}</h4>` +
+          (vars || '<span class="sl-hint">No local variables</span>') +
+          `</div>`
+        );
+      })
+      .reverse()
+      .join("");
+  }
+
+  function setReplayIndex(i) {
+    replayIndex = Math.max(0, Math.min(EVENTS.length - 1, i));
+    slider.value = String(replayIndex);
+    renderReplay();
+  }
+
+  slider.max = String(EVENTS.length - 1);
+  slider.addEventListener("input", () => setReplayIndex(parseInt(slider.value, 10)));
+  document.getElementById("sl-replay-start").addEventListener("click", () => setReplayIndex(0));
+  document.getElementById("sl-replay-end").addEventListener("click", () => setReplayIndex(EVENTS.length - 1));
+  document.getElementById("sl-replay-back").addEventListener("click", () => setReplayIndex(replayIndex - 1));
+  document.getElementById("sl-replay-fwd").addEventListener("click", () => setReplayIndex(replayIndex + 1));
+
+  // ---------- Search ----------
+  const searchInput = document.getElementById("sl-search-input");
+  let searchDebounce = null;
+  searchInput.addEventListener("input", () => {
+    clearTimeout(searchDebounce);
+    searchDebounce = setTimeout(() => {
+      const term = searchInput.value;
+      renderTimeline(currentFilterSet(), term);
+      renderVariableList(term);
+    }, 150);
+  });
+
+  // ---------- Keyboard shortcuts for replay when its tab is active ----------
+  document.addEventListener("keydown", (ev) => {
+    const replayActive = document.getElementById("tab-replay").classList.contains("active");
+    if (!replayActive) return;
+    if (ev.key === "ArrowRight") setReplayIndex(replayIndex + 1);
+    if (ev.key === "ArrowLeft") setReplayIndex(replayIndex - 1);
+  });
+
+  // ---------- Init ----------
+  renderOverview();
+  renderTimeline(currentFilterSet(), "");
+  renderCallTree();
+  renderVariableList("");
+  renderMemoryChart();
+  renderExecutionGraph();
+  renderExceptions();
+  setReplayIndex(0);
+})();
+
+  </script>
+</body>
+</html>
